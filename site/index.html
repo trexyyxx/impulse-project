@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Impulse — Local OSINT Framework</title>
+<meta name="description" content="Impulse — локальный OSINT-фреймворк для Linux: 39 плагинов, граф связей, локальный ИИ, Tor-браузер." />
+<style>
+  :root {
+    --bg: #000;
+    --fg: #fff;
+    --muted: #8a8a8a;
+    --line: #1f1f1f;
+    --card: #0a0a0a;
+    --code-bg: #0f0f0f;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { opacity: 0.7; }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* NAV */
+  header {
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 18px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 22px;
+    font-size: 14px;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .nav-links a:hover { color: var(--fg); }
+
+  /* HERO */
+  .hero {
+    padding: 96px 0 72px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    font-family: var(--mono);
+    font-size: clamp(40px, 7vw, 88px);
+    line-height: 1;
+    margin: 0 0 20px;
+    letter-spacing: 0.04em;
+  }
+  .hero p {
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 18px;
+    margin: 0 0 32px;
+  }
+  .badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .badge {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid var(--fg);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn.solid {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .btn.solid:hover { opacity: 0.85; }
+  .btn.ghost:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  section h2 {
+    font-family: var(--mono);
+    font-size: 26px;
+    margin: 0 0 12px;
+    letter-spacing: 0.02em;
+  }
+  section .sub {
+    color: var(--muted);
+    margin: 0 0 36px;
+    max-width: 620px;
+  }
+
+  /* FEATURES GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .card {
+    background: var(--card);
+    padding: 24px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-family: var(--mono);
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* CODE */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #e5e5e5;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+  }
+
+  /* PLUGINS TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    font-family: var(--mono);
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* DOWNLOADS */
+  .downloads {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .dl {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    background: var(--card);
+  }
+  .dl h3 {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+  .dl p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .dl a {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero { padding: 64px 0 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">IMPULSE</div>
+    <nav class="nav-links">
+      <a href="#features">Возможности</a>
+      <a href="#install">Установка</a>
+      <a href="#plugins">Плагины</a>
+      <a href="#download">Скачать</a>
+      <a href="#about">О проекте</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="badges">
+        <span class="badge">v0.1.0-alpha</span>
+        <span class="badge">Linux</span>
+        <span class="badge">Local-first</span>
+        <span class="badge">39 plugins</span>
+      </div>
+      <h1>IMPULSE</h1>
+      <p>
+        Локальный OSINT-фреймворк для Linux. Собирает данные по нику, почте, телефону,
+        домену и IP, строит граф связей и анализирует находки локальной моделью ИИ.
+        Всё работает на твоей машине — без облака и телеметрии.
+      </p>
+      <div class="cta">
+        <a class="btn solid" href="#install">Установить</a>
+        <a class="btn ghost" href="#download">Скачать</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <h2>Возможности</h2>
+      <p class="sub">Ядро, плагины, ИИ и браузер — всё в одном CLI и GUI.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>39 плагинов</h3>
+          <p>Ник, почта, телефон, домен, IP, компании, фото, гео и агрегаторы.</p>
+        </div>
+        <div class="card">
+          <h3>Локальный ИИ</h3>
+          <p>Qwen 2.5 1.5B через llama-cpp-python. Анализ находок без отправки данных.</p>
+        </div>
+        <div class="card">
+          <h3>Граф связей</h3>
+          <p>Корреляция находок и визуализация связей на канвасе (React Flow).</p>
+        </div>
+        <div class="card">
+          <h3>Tor Browser</h3>
+          <p>Запуск Tor Browser или обычного браузера одной командой.</p>
+        </div>
+        <div class="card">
+          <h3>Кейсы</h3>
+          <p>findings.jsonl, journal.log, экспорт в HTML и JSON.</p>
+        </div>
+        <div class="card">
+          <h3>GUI</h3>
+          <p>Electron + React, чёрно-белая тема, 6 вкладок.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="wrap">
+      <h2>Установка</h2>
+      <p class="sub">Из исходников через venv. Пакеты .deb и .AppImage появятся в релизах.</p>
+
+<pre><code>git clone https://github.com/impulse-project/impulse.git
+cd impulse
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+playwright install chromium
+
+# Симлинк или обёртка
+sudo ln -sf "$(pwd)/backend/main.py" /usr/local/bin/impulse
+
+impulse --help</code></pre>
+
+      <p class="sub" style="margin-top: 24px;">Скачать локальную модель ИИ (~1 ГБ):</p>
+
+<pre><code>impulse model --download</code></pre>
+
+      <p class="sub" style="margin-top: 24px;">Запустить Tor Browser или обычный браузер:</p>
+
+<pre><code>impulse --browser
+impulse --browser --no-tor</code></pre>
+    </div>
+  </section>
+
+  <!-- PLUGINS -->
+  <section id="plugins">
+    <div class="wrap">
+      <h2>Плагины</h2>
+      <p class="sub">39 плагинов в 9 категориях. Часть уже работает, остальные — в разработке.</p>
+      <table>
+        <thead>
+          <tr><th>Категория</th><th>Плагины</th><th>Кол-во</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ник</td><td>maigret, sherlock, whats_my_name, social_analyzer</td><td>4</td></tr>
+          <tr><td>Почта</td><td>holehe, h8mail, haveibeenpwned, leak_lookup, theharvester, hunter, intelx</td><td>7</td></tr>
+          <tr><td>Телефон</td><td>phoneinfoga</td><td>1</td></tr>
+          <tr><td>Домен</td><td>sublist3r, amass, crtsh, dnsdumpster, viewdns, metagoofil, wayback, otx</td><td>8</td></tr>
+          <tr><td>IP</td><td>shodan, censys, onyphe, virustotal, urlscan, greynoise, abuseipdb, ipinfo, geoip</td><td>9</td></tr>
+          <tr><td>Агрегаторы</td><td>recon_ng, spiderfoot</td><td>2</td></tr>
+          <tr><td>Фото</td><td>exiftool, flickr, google_lens, yandex_images</td><td>4</td></tr>
+          <tr><td>Компании</td><td>opencorporates, crunchbase, gleif</td><td>3</td></tr>
+          <tr><td>Гео</td><td>overpass_turbo</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <div class="wrap">
+      <h2>Скачать</h2>
+      <p class="sub">Пакеты будут доступны в GitHub Releases. Пока — установка из исходников.</p>
+      <div class="downloads">
+        <div class="dl">
+          <h3>impulse_X.deb</h3>
+          <p>Debian/Ubuntu, CLI + GUI</p>
+          <a href="#" aria-disabled="true">Скоро</a>
+        </div>
+        <div class="dl">
+          <h3>impulse.AppImage</h3>
+          <p>Портативный запуск без установки</p>
+          <a href="#" aria-disabled="true">Скоро</a>
+        </div>
+        <div class="dl">
+          <h3>qwen2.5-1.5b-q4.gguf</h3>
+          <p>Локальная модель ИИ (~1 ГБ)</p>
+          <a href="#" aria-disabled="true">Скоро</a>
+        </div>
+        <div class="dl">
+          <h3>Исходники</h3>
+          <p>GitHub-репозиторий</p>
+          <a href="https://github.com/impulse-project/impulse">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <h2>О проекте</h2>
+      <p class="sub">
+        Impulse — локальный OSINT-фреймворк, созданный командой Swill Way.
+        Не отправляет данные во внешние сервисы, работает офлайн (кроме самих запросов к плагинам).
+        Версия 0.1.0-alpha, Linux.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>© 2026 Impulse / Swill Way</div>
+    <div>
+      <a href="https://github.com/impulse-project/impulse">GitHub</a> ·
+      <a href="https://impulse.pages.dev">impulse.pages.dev</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

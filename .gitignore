@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.gguf
+node_modules/
+gui/node_modules/
+gui/dist/
+gui/build/
+.pytest_cache/
+.impulse/
+*.log
+*.part
+*.zip
+*.deb
+*.AppImage

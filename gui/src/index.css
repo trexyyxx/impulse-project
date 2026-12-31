@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-impulse-bg: #1e1e2e;
+  --color-impulse-text: #cdd6f4;
+  --color-impulse-accent: #00ffaa;
+}
+
+body {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+  margin: 0;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
